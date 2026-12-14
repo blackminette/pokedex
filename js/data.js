@@ -39,51 +39,18 @@ function getFrenchName(names) {
   return name_fr ? name_fr.name : "";
 }
 
-/**
- * ★ getImage : l'adresse de la grande illustration officielle.
- *
- * Reçoit : l'objet sprites d'un Pokémon brut (rawPokemon.sprites).
- *   {
- *     front_default: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/7.png",
- *     other: {
- *       "official-artwork": {
- *         front_default: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
- *       }
- *     }
- *   }
- * Renvoie : l'adresse rangée sous other, puis "official-artwork", puis front_default.
- *   "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
- * Règles :
- *   - pas la petite image du premier front_default : celle de "official-artwork" ;
- *   - la clé "official-artwork" contient un tiret : lis-la avec des crochets, pas avec un point.
- *
- * @param {object} sprites
- * @returns {string}
- */
+
 function getImage(sprites) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
   const lien = sprites.other["official-artwork"].front_default;
   return lien ? lien : "";
 }
 
-// ---------- ★★ Une fonction par champ, puis l'assemblage ----------
 
-/**
- * ★★ formatHeight : la taille en mètres, à la française.
- *
- * Reçoit : la taille d'un Pokémon brut (rawPokemon.height), en décimètres.
- *   5
- * Renvoie : une chaîne en mètres, avec une virgule et toujours un chiffre après la virgule.
- *   "0,5 m"
- * Règles :
- *   - 1 mètre = 10 décimètres : 17 donne "1,7 m" ;
- *   - un chiffre après la virgule, même s'il vaut 0 : 20 donne "2,0 m".
- *
- * @param {number} decimeters
- * @returns {string}
- */
 function formatHeight(decimeters) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  const meters = decimeters / 10;
+  return meters.toFixed(1).replace('.', ',') + ' m';
 }
 
 /**
