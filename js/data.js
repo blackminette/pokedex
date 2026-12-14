@@ -93,51 +93,19 @@ function getStats(rawStats) {
   }));
 }
 
-/**
- * ★★ toPokemon : l'assemblage. Transforme un Pokémon brut en Pokémon propre (voir le type Pokemon
- * en bas du fichier) en appelant tes fonctions, une par champ.
- *
- * Reçoit :
- *   - rawPokemon, un élément de pokemons.json : { id: 7, names: […], height: 5, weight: 90,
- *     types: […], stats: […], abilities: […], flavor_text_entries: […], sprites: {…} } ;
- *   - typesList, la liste de types.json ;
- *   - abilitiesList, la liste de abilities.json.
- * Renvoie : le Pokémon propre.
- *   {
- *     id: 7,
- *     number: "007",
- *     name: "Carapuce",
- *     types: [{ key: "water", label: "Eau" }],
- *     height: "0,5 m",
- *     weight: "9,0 kg",
- *     abilities: ["Torrent", "Cuvette"],
- *     description: "Il se protège en se réfugiant dans sa carapace, et réplique…",
- *     image: "https://raw.githubusercontent.com/…/official-artwork/7.png",
- *     stats: [{ key: "hp", label: "PV", value: 44 }, …]
- *   }
- * Règles :
- *   - chaque champ tient en une ligne : un appel à une de tes fonctions, avec le bon morceau de rawPokemon ;
- *   - pas de map ni de find ici : ils sont dans getTypes, getAbilities et getStats.
- *
- * @param {object} rawPokemon un élément de pokemons.json
- * @param {{name: string, names: {fr: string, en: string}}[]} typesList
- * @param {{name: string, names: {fr: string, en: string}}[]} abilitiesList
- * @returns {Pokemon}
- */
+
 function toPokemon(rawPokemon, typesList, abilitiesList) {
-  // TODO ★★ À toi de jouer : remplace chaque valeur vide par l'appel d'une de tes fonctions.
-  // Pourquoi et indices : page de l'étape 1, section « toPokemon ».
   return {
     id: rawPokemon.id,
-    number: '', // TODO formatNumber
-    name: '', // TODO getFrenchName
-    types: [], // TODO getTypes
-    height: '', // TODO formatHeight
-    weight: '', // TODO formatWeight
-    abilities: [], // TODO getAbilities
-    description: '', // TODO getDescription
-    image: '', // TODO getImage
-    stats: [], // TODO getStats
+    number: formatNumber(rawPokemon.id),
+    name: getFrenchName(rawPokemon.names),
+    types: getTypes(rawPokemon.types, typesList),
+    height: formatHeight(rawPokemon.height),
+    weight: formatWeight(rawPokemon.weight),
+    abilities: getAbilities(rawPokemon.abilities, abilitiesList),
+    description: getDescription(rawPokemon.flavor_text_entries),
+    image: getImage(rawPokemon.sprites),
+    stats: getStats(rawPokemon.stats),
   };
 }
 
