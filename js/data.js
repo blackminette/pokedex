@@ -57,7 +57,8 @@ function formatWeight(hectograms) {
 
 
 function getDescription(descriptions) {
-  const last_fr_description = descriptions.find((desc) => desc.language === "fr")?.flavor_text.replace(/[\n\f]/g, " ").replace(/\s+/g, " ").trim() || "";
+  const description_fr = descriptions.filter(description => description.language === 'fr');
+  const last_fr_description = description_fr[description_fr.length - 1].flavor_text.replace(/\n/g, ' ').replace(/\f/g, ' ');
   return last_fr_description;
 }
 
@@ -86,6 +87,14 @@ function getDescription(descriptions) {
  */
 function getTypes(rawTypes, typesList) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  const { key, label } = rawTypes.map((rawType) => {
+    const type = typesList.find((t) => t.name === rawType.type);
+    return {
+      key: rawType.type,
+      label: type ? type.names.fr : "",
+    }
+  })
+  return { key, label };
 }
 
 /**
