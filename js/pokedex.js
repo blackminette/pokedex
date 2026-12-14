@@ -33,80 +33,84 @@ const listStatus = document.querySelector('#list-status'); // le message sous la
 const searchInput = document.querySelector('#search'); // le champ de recherche
 const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
 
-/**
- * ★ createCard : la carte d'un Pokémon, prête à être ajoutée à la liste.
- *
- * Reçoit : un Pokémon propre (le format de l'étape 1).
- *   { id: 7, number: "007", name: "Carapuce", image: "https://…/7.png", … }
- * Renvoie : un <li> qui contient sa carte.
- *   <li>
- *     <button type="button" class="card" data-id="7">
- *       <span class="card-number">#007</span>
- *       <img class="card-image" src="https://…/7.png" alt="" width="72" height="72">
- *       <span class="card-name">Carapuce</span>
- *     </button>
- *   </li>
- * Règles :
- *   - elle fabrique l'élément et le renvoie, elle ne l'ajoute pas à la page (c'est le travail de renderList) ;
- *   - les textes se remplissent avec textContent, jamais avec innerHTML ;
- *   - l'image est décorative (le nom est écrit juste en dessous) : son alt reste vide ;
- *   - data-id contient l'identifiant du Pokémon : il dira plus tard sur quelle carte on a cliqué.
- *
- * @param {Pokemon} pokemon
- * @returns {HTMLLIElement}
- */
+
 function createCard(pokemon) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « createCard ».
+  const li = document.createElement('li');
+  const button = document.createElement('button');
+  const numberSpan = document.createElement('span');
+  const image = document.createElement('img');
+  const nameSpan = document.createElement('span');
+
+  button.type = 'button';
+  button.classList.add('card');
+  button.setAttribute('data-id', pokemon.id);
+
+  numberSpan.classList.add('card-number');
+  numberSpan.textContent = `#${pokemon.number}`;
+
+  image.classList.add('card-image');
+  image.src = pokemon.image;
+  image.alt = '';
+
+  nameSpan.classList.add('card-name');
+  nameSpan.textContent = pokemon.name;
+
+  button.append(numberSpan, image, nameSpan);
+  li.appendChild(button);
+
+  return li;
 }
 
-/**
- * ★ renderList : affiche la liste de Pokémon qu'on lui donne, une carte par Pokémon.
- *
- * Reçoit : une liste de Pokémon propres (les 151, ou le résultat d'une recherche).
- *   [{ id: 1, name: "Bulbizarre", … }, { id: 2, name: "Herbizarre", … }]
- * Fait :
- *   - vide listElement (la liste #pokemon-list), puis y ajoute une carte par Pokémon (createCard) ;
- *   - si la liste reçue est vide, écrit « Aucun Pokémon ne correspond à votre recherche. » dans listStatus ;
- *   - sinon, vide ce message.
- * Règles :
- *   - elle ne sait pas d'où viennent les Pokémon, ni pourquoi la liste a changé : elle affiche ce qu'on lui donne ;
- *   - les anciennes cartes disparaissent : après une recherche, il ne reste que les nouvelles.
- *
- * @param {Pokemon[]} pokemons
- */
+
 function renderList(pokemons) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « renderList ».
+  listElement.innerHTML = '';
+
+  if (pokemons.length === 0) {
+    listStatus.textContent = 'Aucun Pokémon ne correspond à votre recherche.';
+  } else {
+    listStatus.textContent = '';
+    pokemons.forEach((pokemon) => {
+      const card = createCard(pokemon);
+      listElement.appendChild(card);
+    });
+  }
 }
 
-/**
- * Fourni : met un texte en minuscules et sans accents, pour comparer ce que l'utilisateur tape
- * avec nos données. "Évoli", "EVOLI" et "evoli" deviennent tous "evoli".
- * @param {string} text
- * @returns {string}
- */
+
 function normalize(text) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-/**
- * ★★ getVisiblePokemons : les Pokémon à afficher, d'après les critères de l'utilisateur.
- *
- * Reçoit : rien. Elle lit allPokemons et criteria, en haut de ce fichier.
- *   criteria = { query: "evoli", sort: "number" }
- * Renvoie : les Pokémon dont le nom contient criteria.query, triés selon criteria.sort.
- *   [{ id: 133, name: "Évoli", … }]
- * Règles :
- *   - la recherche ignore les majuscules et les accents : "evoli" trouve "Évoli" (normalize est fournie) ;
- *   - une recherche vide garde les 151 Pokémon ;
- *   - criteria.sort vaut "number" (tri par id) ou "name" (tri par nom, à la française) ;
- *   - allPokemons ne doit jamais changer d'ordre : trie une copie ;
- *   - elle ne touche pas au DOM (c'est ce qui la rend facile à tester dans tests.html).
- *
- * @returns {Pokemon[]}
- */
+
 function getVisiblePokemons() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « getVisiblePokemons ».
-  return allPokemons;
+  const query = normalize(criteria.query);
+  if (query === '') {
+    if (criteria.sort === 'name') {
+      const sortedPokemons = [...allPokemons].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      return sortedPokemons;
+    } else {
+      const sortedPokemons = [...allPokemons].sort((a, b) => a.id - b.id);
+      return sortedPokemons;
+    }
+  } else if (query[0] === '#' && !isNaN(parseInt(query.slice(1)))) {
+    const number = parseInt(query.slice(1));
+    const filteredPokemons = allPokemons.filter((pokemon) => pokemon.id === number);
+    return filteredPokemons;
+  } else {
+    if (criteria.sort === 'name') {
+      const sortedPokemons = [...allPokemons].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+      const filteredPokemons = sortedPokemons.filter((pokemon) =>
+        normalize(pokemon.name).includes(query)
+      );
+      return filteredPokemons;
+    } else {
+      const filteredPokemons = allPokemons.filter((pokemon) =>
+        normalize(pokemon.name).includes(query)
+      );
+      return filteredPokemons;
+    }
+  }
+
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
@@ -134,8 +138,30 @@ function refreshList() {
  *   - elles ont besoin de showDetail et de currentPokemon.
  */
 function setupList() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 2, section « setupList ».
   // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
+  searchInput.addEventListener('input', (event) => {
+    criteria.query = event.target.value;
+    refreshList();
+  });
+  sortButton.addEventListener('click', () => {
+    if (criteria.sort === 'number') {
+      criteria.sort = 'name';
+      sortButton.textContent = '#';
+      sortButton.ariaLabel = 'Trier par numéro';
+    } else {
+      criteria.sort = 'number';
+      sortButton.textContent = 'A';
+      sortButton.ariaLabel = 'Trier par nom';
+    }
+    refreshList();
+  });
+  listElement.addEventListener('click', (event) => {
+    const card = event.target.closest('.card');
+    if (card) {
+      const id = parseInt(card.dataset.id);
+      showDetail(id);
+    }
+  });
 }
 
 /**
