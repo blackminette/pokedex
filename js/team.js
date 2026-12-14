@@ -25,21 +25,12 @@ function isInTeam(id) {
   }
 }
 
-/**
- * ★ removeFromTeam : retire un Pokémon de l'équipe.
- *
- * Reçoit : l'identifiant d'un Pokémon, un nombre.
- *   25
- * Fait : retire ce Pokémon de team, sans changer l'ordre des autres.
- *   team = [7, 25, 133] devient [7, 133].
- * Règles :
- *   - un Pokémon absent de l'équipe ne change rien ;
- *   - elle ne touche pas au DOM : c'est renderTeam() qui mettra l'écran à jour.
- *
- * @param {number} id
- */
+
 function removeFromTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « removeFromTeam ».
+  const index = team.indexOf(id);
+  if (index !== -1) {
+    team.splice(index, 1);
+  }
 }
 
 /**
