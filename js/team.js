@@ -55,24 +55,25 @@ function showDetailMessage(text) {
   message.hidden = text === '';
 }
 
-/**
- * ★★ updateTeamButton : met le bouton #team-toggle de la fiche dans le bon état.
- *
- * Reçoit : le Pokémon affiché dans la fiche. showDetail l'appelle à chaque ouverture.
- *   { id: 7, name: "Carapuce", … }
- * Fait : donne au bouton l'un de ses trois états.
- *   - le Pokémon est dans l'équipe : texte « Dans l'équipe · Retirer », avec la classe button-outline ;
- *   - sinon, l'équipe est pleine : texte « Ajouter à l'équipe », bouton désactivé (disabled), et le message
- *     « Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe. » avec showDetailMessage (fournie) ;
- *   - sinon : texte « Ajouter à l'équipe », bouton actif.
- * Règles :
- *   - la fiche sert pour tous les Pokémon : commence par remettre le bouton dans son état de départ
- *     (classe button-outline retirée, bouton actif, message vidé avec showDetailMessage('')).
- *
- * @param {Pokemon} pokemon
- */
+
 function updateTeamButton(pokemon) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « updateTeamButton ».
+  const button = document.querySelector('#team-toggle');
+
+  if (isInTeam(pokemon.id)) {
+    button.textContent = "Dans l'équipe · Retirer";
+    button.classList.add('button-outline');
+    button.disabled = false;
+  } else if (team.length >= TEAM_MAX) {
+    button.textContent = "Ajouter à l'équipe";
+    button.classList.remove('button-outline');
+    button.disabled = true;
+    showDetailMessage("Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe.");
+  } else {
+    button.textContent = "Ajouter à l'équipe";
+    button.classList.remove('button-outline');
+    button.disabled = false;
+    showDetailMessage('');
+  }
 }
 
 /**
