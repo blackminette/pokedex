@@ -162,14 +162,30 @@ function setupList() {
       showDetail(id);
     }
   });
+
+  const detailPrev = document.querySelector('#detail-prev');
+  const detailNext = document.querySelector('#detail-next');
+
+  detailPrev.addEventListener('click', () => {
+    if (currentPokemon) {
+      const prevId = currentPokemon.id - 1;
+      if (prevId >= 1) {
+        showDetail(prevId);
+      }
+    }
+  });
+
+  detailNext.addEventListener('click', () => {
+    if (currentPokemon) {
+      const nextId = currentPokemon.id + 1;
+      if (nextId <= allPokemons.length) {
+        showDetail(nextId);
+      }
+    }
+  });
 }
 
-/**
- * Fourni : la pastille d'un type, pour la fiche.
- *   { key: "water", label: "Eau" } donne <li class="type-pill" data-type="water">Eau</li>
- * @param {{key: string, label: string}} type
- * @returns {HTMLLIElement}
- */
+
 function createTypePill(type) {
   const pill = document.createElement('li');
   pill.className = 'type-pill';
@@ -178,17 +194,7 @@ function createTypePill(type) {
   return pill;
 }
 
-/**
- * Fourni : la ligne d'une statistique, pour la fiche. La barre fait value / 255 de la largeur.
- *   { label: "PV", value: 44 } donne
- *   <li class="stat">
- *     <span class="stat-label">PV</span>
- *     <span class="stat-value">044</span>
- *     <span class="stat-bar"><span class="stat-fill" style="width: 17%"></span></span>
- *   </li>
- * @param {{label: string, value: number}} stat
- * @returns {HTMLLIElement}
- */
+
 function createStatRow(stat) {
   const label = document.createElement('span');
   label.className = 'stat-label';
@@ -211,29 +217,7 @@ function createStatRow(stat) {
   return row;
 }
 
-/**
- * ★★★ showDetail : remplit la fiche d'un Pokémon.
- *
- * Reçoit : l'identifiant d'un Pokémon, un nombre.
- *   7
- * Déjà fourni dans la fonction : retrouver le Pokémon, le garder dans currentPokemon, et afficher la fiche.
- * Un clic sur une carte ouvre donc déjà la fiche, avec ses textes d'attente (« À remplir »).
- * Fait (à toi, au milieu de la fonction) : remplace les textes d'attente par les données du Pokémon.
- *   Les id sont déjà dans index.html :
- *   - #detail-name, #detail-number : le nom, et le numéro avec son # ("#007") ;
- *   - #detail-image : l'image, avec le nom du Pokémon en alt ;
- *   - #detail-weight, #detail-height, #detail-description : le poids, la taille et la description ;
- *   - #detail-abilities : les capacités, une par ligne, reliées par "\n" (le CSS respecte les retours à la ligne) ;
- *   - #view-detail : le type principal (types[0].key) dans l'attribut data-type, qui colore la fiche ;
- *   - #detail-types : une pastille par type, fabriquée par createTypePill(type) (fournie) ;
- *   - #detail-stats : une ligne par statistique, fabriquée par createStatRow(stat) (fournie) ;
- *   - #detail-prev, #detail-next : désactivés (disabled) sur le premier et sur le dernier Pokémon.
- * Règles :
- *   - chaque clic remplace le contenu de la fiche : vide les listes des types et des statistiques avant
- *     de les remplir, sinon les pastilles du Pokémon d'avant restent.
- *
- * @param {number} id
- */
+
 function showDetail(id) {
   // Fourni : retrouver le Pokémon cliqué, et le garder pour les flèches.
   const pokemon = allPokemons.find((item) => item.id === id);
@@ -242,8 +226,44 @@ function showDetail(id) {
   }
   currentPokemon = pokemon;
 
-  // TODO ★★★ À toi de jouer : remplis la fiche avec ce Pokémon (spécification ci-dessus).
-  // Pourquoi, découpage et indices : page de l'étape 2, section « showDetail ».
+  const detailName = document.querySelector('#detail-name');
+  const detailNumber = document.querySelector('#detail-number');
+  const detailImage = document.querySelector('#detail-image');
+  const detailWeight = document.querySelector('#detail-weight');
+  const detailHeight = document.querySelector('#detail-height');
+  const detailDescription = document.querySelector('#detail-description');
+  const detailAbilities = document.querySelector('#detail-abilities');
+  const viewDetail = document.querySelector('#view-detail');
+  const detailTypes = document.querySelector('#detail-types');
+  const detailStats = document.querySelector('#detail-stats');
+  const detailPrev = document.querySelector('#detail-prev');
+  const detailNext = document.querySelector('#detail-next');
+
+  detailName.textContent = pokemon.name;
+  detailNumber.textContent = `#${pokemon.id.toString().padStart(3, '0')}`;
+  detailImage.src = pokemon.image;
+  detailImage.alt = pokemon.name;
+  detailWeight.textContent = `${pokemon.weight} kg`;
+  detailHeight.textContent = `${pokemon.height} m`;
+  detailDescription.textContent = pokemon.description;
+  detailAbilities.textContent = pokemon.abilities.join('\n');
+  viewDetail.setAttribute('data-type', pokemon.types[0].key);
+
+  detailTypes.innerHTML = '';
+  detailStats.innerHTML = '';
+
+  pokemon.types.forEach((type) => {
+    const typePill = createTypePill(type);
+    detailTypes.append(typePill);
+  });
+
+  pokemon.stats.forEach((stat) => {
+    const statRow = createStatRow(stat);
+    detailStats.append(statRow);
+  });
+
+  detailPrev.disabled = currentPokemon.id === 1;
+  detailNext.disabled = currentPokemon.id === allPokemons.length;
 
   // Fourni : le bouton de l'équipe (étape 3), puis l'affichage de la fiche.
   updateTeamButton(pokemon);
