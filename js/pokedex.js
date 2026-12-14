@@ -118,27 +118,8 @@ function refreshList() {
   renderList(getVisiblePokemons());
 }
 
-/**
- * ★★ setupList : branche les événements de la liste. main.js l'appelle une fois, au démarrage.
- *
- * Reçoit : rien.
- * Fait, en trois écouteurs :
- *   1. La recherche : chaque lettre tapée dans searchInput (événement input) met à jour criteria.query,
- *      puis appelle refreshList().
- *   2. Le tri : un clic sur sortButton bascule criteria.sort entre "number" et "name", le texte du bouton
- *      entre "#" et "A", et son aria-label entre "Trier par nom" et "Trier par numéro", puis appelle refreshList().
- *   3. Le clic sur une carte : ouvre sa fiche avec showDetail(id).
- * Règles :
- *   - un seul écouteur de clic pour les 151 cartes, posé sur listElement (délégation d'événements) ;
- *   - un clic entre deux cartes ne fait rien ;
- *   - l'aria-label annonce ce que fera le prochain clic (un lecteur d'écran le lit).
- * ★★★ Les flèches de la fiche (#detail-prev, #detail-next) s'écrivent ici aussi, une fois showDetail écrite :
- *   - elles affichent le Pokémon du numéro précédent ou suivant (le 006 et le 008 depuis le 007),
- *     quel que soit le tri ou la recherche ;
- *   - elles ont besoin de showDetail et de currentPokemon.
- */
+
 function setupList() {
-  // TODO ★★★ Les flèches de la fiche : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 2, section « Les flèches ».
   searchInput.addEventListener('input', (event) => {
     criteria.query = event.target.value;
     refreshList();

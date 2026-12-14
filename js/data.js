@@ -118,24 +118,7 @@ async function fetchJson(fileName) {
   return response.json();
 }
 
-/**
- * ★★★ loadPokedex : charge les trois fichiers et renvoie les 151 Pokémon propres.
- * C'est la fonction que main.js appelle au démarrage de la page.
- *
- * Reçoit : rien.
- * Renvoie : une promesse. Avec await, on obtient un tableau de 151 Pokémon propres, rangés par numéro.
- *   [
- *     { id: 1, number: "001", name: "Bulbizarre", types: [{ key: "grass", label: "Plante" }, …], … },
- *     …
- *     { id: 151, number: "151", name: "Mew", … }
- *   ]
- * Règles :
- *   - charge pokemons.json, types.json et abilities.json avec fetchJson ;
- *   - transforme chaque Pokémon brut avec toPokemon, qui reçoit aussi la liste des types et celle des capacités ;
- *   - ne transforme rien ici : tout le travail est dans toPokemon et les fonctions qu'elle appelle.
- *
- * @returns {Promise<Pokemon[]>}
- */
+
 async function loadPokedex() {
   // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
   const [pokemons, types, abilities] = await Promise.all([
@@ -145,18 +128,3 @@ async function loadPokedex() {
   ]);
   return pokemons.map(pokemon => toPokemon(pokemon, types, abilities));
 }
-
-/**
- * Un Pokémon propre, celui que l'écran affiche. Par exemple le n° 7 :
- * @typedef {object} Pokemon
- * @property {number} id 7
- * @property {string} number "007"
- * @property {string} name "Carapuce"
- * @property {{key: string, label: string}[]} types [{ key: "water", label: "Eau" }]
- * @property {string} height "0,5 m"
- * @property {string} weight "9,0 kg"
- * @property {string[]} abilities ["Torrent", "Cuvette"]
- * @property {string} description "Il se protège en se réfugiant dans sa carapace…"
- * @property {string} image l'adresse de l'illustration officielle
- * @property {{key: string, label: string, value: number}[]} stats [{ key: "hp", label: "PV", value: 44 }, …]
- */
