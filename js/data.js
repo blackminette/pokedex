@@ -22,24 +22,13 @@ const STAT_LABELS = {
   speed: 'VIT',
 };
 
-// ---------- ★ Les petites transformations ----------
-
-/**
- * ★ formatNumber : le numéro du Pokémon sur trois chiffres.
- *
- * Reçoit : l'identifiant d'un Pokémon brut (rawPokemon.id), un nombre.
- *   7
- * Renvoie : une chaîne de trois chiffres.
- *   "007"
- * Règles :
- *   - complète avec des zéros à gauche : 25 donne "025" ;
- *   - un nombre qui a déjà trois chiffres ne change pas : 151 donne "151".
- *
- * @param {number} id
- * @returns {string}
- */
 function formatNumber(id) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
+  id = id.toString();
+  while (id.length < 3) {
+    id = '0' + id;
+  }
+  return id;
 }
 
 /**
