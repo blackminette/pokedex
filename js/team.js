@@ -76,25 +76,43 @@ function updateTeamButton(pokemon) {
   }
 }
 
-/**
- * ★★ renderTeam : redessine tout ce qui dépend de l'équipe. Appelle-la après chaque changement de team.
- *
- * Reçoit : rien. Elle lit team.
- * Fait, au niveau ★★ :
- *   - écrit le nombre de membres dans #team-count (le compteur du haut) et #team-count-badge ;
- *   - sur chaque carte de la liste (.card), met la classe card-in-team si son Pokémon est dans l'équipe,
- *     et l'enlève sinon (le data-id de la carte donne son identifiant) ;
- *   - désactive le bouton « Enregistrer l'équipe » (#team-form button) si l'équipe est vide.
- * ★★★ Puis l'écran « Mon équipe » : vide #team-slots, puis y ajoute un emplacement par membre
- *   (createSlot, fournie), et des emplacements libres (createEmptySlot, fournie) jusqu'à TEAM_MAX.
- *   team = [7, 25] donne : Carapuce, Pikachu, puis 4 emplacements libres.
- * Bonus ★★★ : à la dernière ligne, renderSummary(members), avec la liste des Pokémon de l'équipe.
- * Règles :
- *   - c'est la seule fonction qui affiche l'équipe : après elle, tout l'écran dit la même chose que team.
- */
+
 function renderTeam() {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « renderTeam ».
-  // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+
+  const teamCount = document.querySelector('#team-count');
+  const teamCountBadge = document.querySelector('#team-count-badge');
+  const teamFormButton = document.querySelector('#team-form button');
+  const teamSlots = document.querySelector('#team-slots');
+
+  teamCount.textContent = team.length;
+  teamCountBadge.textContent = team.length;
+
+  teamFormButton.disabled = team.length === 0;
+
+  const cards = document.querySelectorAll('a.card');
+  cards.forEach(card => {
+    const cardId = parseInt(card.dataset.id, 10);
+    if (isInTeam(cardId)) {
+      card.classList.add('card-in-team');
+    } else {
+      card.classList.remove('card-in-team');
+    }
+  })
+
+  teamSlots.innerHTML = '';
+  team.forEach(id => {
+    const pokemon = allPokemons.find(p => p.id === id);
+    const slot = createSlot(pokemon);
+    teamSlots.appendChild(slot);
+  });
+
+  const emptySlotsCount = TEAM_MAX - team.length;
+  for (let i = 0; i < emptySlotsCount; i++) {
+    const emptySlot = createEmptySlot();
+    teamSlots.appendChild(emptySlot);
+  }
+
+  renderSummary(team.map(id => allPokemons.find(p => p.id === id)));
 }
 
 /**
