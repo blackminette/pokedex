@@ -24,7 +24,6 @@ const STAT_LABELS = {
 
 
 function formatNumber(id) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
   id = id.toString();
   while (id.length < 3) {
     id = '0' + id;
@@ -34,58 +33,32 @@ function formatNumber(id) {
 
 
 function getFrenchName(names) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
   const name_fr = names.find(name => name.language === 'fr');
   return name_fr ? name_fr.name : "";
 }
 
 
 function getImage(sprites) {
-  // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
   const lien = sprites.other["official-artwork"].front_default;
   return lien ? lien : "";
 }
 
 
 function formatHeight(decimeters) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
   const meters = decimeters / 10;
   return meters.toFixed(1).replace('.', ',') + ' m';
 }
 
 
 function formatWeight(hectograms) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
   const kilogrammes = hectograms / 10;
   return kilogrammes.toFixed(1).replace('.', ',') + ' kg'
 }
 
-/**
- * ★★ getDescription : la description la plus récente, en français, sur une seule ligne.
- *
- * Reçoit : le tableau flavor_text_entries d'un Pokémon brut (rawPokemon.flavor_text_entries),
- * une description par version du jeu, en anglais et en français, dans l'ordre des sorties.
- * Extrait réel du Pokémon n° 7 (il en a 48) :
- *   [
- *     { flavor_text: "After birth, its\nback swells and\nhardens into a\fshell. …", language: "en", version: "red" },
- *     …
- *     { flavor_text: "Il se réfugie dans sa carapace\net réplique en éclaboussant\nl’ennemi à la première occasion.", language: "fr", version: "black" },
- *     …
- *     { flavor_text: "Il se protège en se réfugiant dans sa carapace, et réplique en projetant de l’eau sur ses ennemis dès que ces derniers baissent leur garde.", language: "fr", version: "legends-za" }
- *   ]
- * Renvoie : la DERNIÈRE description dont la langue est "fr", en une seule ligne.
- *   "Il se protège en se réfugiant dans sa carapace, et réplique en projetant de l’eau sur ses ennemis dès que ces derniers baissent leur garde."
- * Règles :
- *   - les vieilles versions coupent le texte avec des retours à la ligne (\n) et des sauts de page (\f) :
- *     remplace chacun par une espace, et pas deux espaces à la suite ;
- *   - pas d'espace au début ni à la fin ;
- *   - s'il n'y a aucune description française, renvoie "".
- *
- * @param {{flavor_text: string, language: string, version: string}[]} descriptions
- * @returns {string}
- */
+
 function getDescription(descriptions) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getDescription ».
+  const last_fr_description = descriptions.find((desc) => desc.language === "fr")?.flavor_text.replace(/[\n\f]/g, " ").replace(/\s+/g, " ").trim() || "";
+  return last_fr_description;
 }
 
 /**
