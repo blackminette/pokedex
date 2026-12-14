@@ -109,30 +109,13 @@ function toPokemon(rawPokemon, typesList, abilitiesList) {
   };
 }
 
-// ---------- ★★★ Le chargement ----------
 
-/**
- * ★★★ fetchJson : télécharge un fichier JSON du jeu de données et renvoie son contenu.
- *
- * Reçoit : un nom de fichier du jeu de données.
- *   "types.json"
- * Renvoie : une promesse (la fonction est async). Avec await, on obtient le contenu du fichier,
- * déjà converti depuis le JSON. Pour "types.json", la liste des 17 types :
- *   [{ name: "normal", names: { fr: "Normal", en: "Normal" } }, …]
- * Règles :
- *   - l'adresse complète, c'est DATA_URL suivi du nom du fichier ;
- *   - fetch ne lance PAS d'erreur quand le serveur répond 404 ou 500 : teste response.ok, et s'il vaut
- *     false, lance toi-même une erreur (throw new Error(…)) qui dit quel fichier n'a pas pu être chargé.
- *     Sinon, tu lirais la page d'erreur du serveur comme si c'étaient tes données ;
- *   - fetch, puis response.json(), renvoient chacun une promesse : un await pour chacun.
- * Pour revoir fetch, async et await : la slide 14 du deck « L'essentiel de JavaScript », et le chapitre
- * https://formation.mickaellambert.fr/chapters/js-fetch/#attendre-avec-async-et-await
- *
- * @param {string} fileName par exemple "pokemons.json"
- * @returns {Promise<any>}
- */
 async function fetchJson(fileName) {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « fetchJson ».
+  const response = await fetch(DATA_URL + fileName);
+  if (!response.ok) {
+    throw new Error(`Impossible de charger le fichier ${fileName}`);
+  }
+  return response.json();
 }
 
 /**
