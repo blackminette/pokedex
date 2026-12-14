@@ -164,22 +164,7 @@ function setupTeam() {
   renderTeam();
 }
 
-/**
- * Fourni : l'emplacement d'un membre de l'équipe, pour l'écran « Mon équipe ».
- *   Carapuce donne
- *   <li class="slot">
- *     <img class="slot-image" src="https://…/7.png" alt="" width="40" height="40">
- *     <span class="slot-text">
- *       <span class="slot-number">#007</span>
- *       <span class="slot-name">Carapuce</span>
- *       <span class="slot-type type-pill" data-type="water">Eau</span>
- *     </span>
- *     <button type="button" class="slot-remove" data-id="7" aria-label="Retirer Carapuce de l'équipe">×</button>
- *   </li>
- * Le data-id du bouton × dit quel Pokémon retirer.
- * @param {Pokemon} pokemon
- * @returns {HTMLLIElement}
- */
+
 function createSlot(pokemon) {
   const image = document.createElement('img');
   image.className = 'slot-image';
@@ -218,7 +203,6 @@ function createSlot(pokemon) {
   return slot;
 }
 
-/** Fourni : un emplacement libre, pour l'écran « Mon équipe ». */
 function createEmptySlot() {
   const slot = document.createElement('li');
   slot.className = 'slot slot-empty';
@@ -226,19 +210,45 @@ function createEmptySlot() {
   return slot;
 }
 
-/**
- * Bonus ★★★ renderSummary : le résumé de l'équipe, dans #team-summary.
- *
- * Reçoit : les Pokémon de l'équipe (les objets, pas les id).
- * Fait :
- *   - équipe vide : remet le paragraphe d'attente du départ ;
- *   - sinon : les types couverts par l'équipe, sans doublon, en pastilles, puis la moyenne du total des
- *     statistiques des membres. Le HTML attendu, pour profiter du CSS fourni :
- *       <ul class="summary-types"><li class="type-pill" data-type="water">Eau</li>…</ul>
- *       <p class="summary-empty">Moyenne du total des statistiques : <strong>314</strong></p>
- *
- * @param {Pokemon[]} members
- */
+
 function renderSummary(members) {
-  // TODO Bonus ★★★ Indices : page de l'étape 3, section « renderSummary ».
+  const summary = document.querySelector('#team-summary');
+  summary.innerHTML = '';
+
+  if (members.length === 0) {
+    const emptyMessage = document.createElement('p');
+    emptyMessage.className = 'summary-empty';
+    emptyMessage.textContent = 'Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.';
+    summary.appendChild(emptyMessage);
+  } else {
+    const types = new Set();
+    let totalStatsSum = 0;
+
+    members.forEach(pokemon => {
+      pokemon.types.forEach(type => {
+        types.add(type);
+      });
+      const pokemonTotalStats = pokemon.stats.reduce((sum, stat) => sum + stat.value, 0);
+      totalStatsSum += pokemonTotalStats;
+    });
+
+    const typesList = document.createElement('ul');
+    typesList.className = 'summary-types';
+
+    types.forEach(type => {
+      const typeItem = document.createElement('li');
+      typeItem.className = 'type-pill';
+      typeItem.dataset.type = type.key;
+      typeItem.textContent = type.label;
+      typesList.appendChild(typeItem);
+    });
+
+    summary.appendChild(typesList);
+
+    const averageStats = Math.round(totalStatsSum / members.length);
+    const averageMessage = document.createElement('p');
+    averageMessage.className = 'summary-empty';
+    averageMessage.innerHTML = `Moyenne du total des statistiques : <strong>${averageStats}</strong>`;
+    summary.appendChild(averageMessage);
+  }
 }
