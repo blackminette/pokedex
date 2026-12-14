@@ -58,43 +58,22 @@ function formatWeight(hectograms) {
 
 function getDescription(descriptions) {
   const description_fr = descriptions.filter(description => description.language === 'fr');
+  if (description_fr.length === 0) {
+    return "";
+  }
   const last_fr_description = description_fr[description_fr.length - 1].flavor_text.replace(/\n/g, ' ').replace(/\f/g, ' ');
   return last_fr_description;
 }
 
-/**
- * ★★ getTypes : les types du Pokémon, avec leur nom français.
- *
- * Reçoit :
- *   - rawTypes, le tableau types d'un Pokémon brut (rawPokemon.types). Ici le Pokémon n° 1 :
- *       [{ slot: 1, type: "grass" }, { slot: 2, type: "poison" }]
- *   - typesList, la liste de types.json (les 17 types, déjà chargée par loadPokedex) :
- *       [
- *         { name: "normal", names: { fr: "Normal", en: "Normal" } },
- *         …
- *         { name: "grass", names: { fr: "Plante", en: "Grass" } },
- *         …
- *       ]
- * Renvoie : un objet { key, label } par type, dans le même ordre que rawTypes.
- *   [{ key: "grass", label: "Plante" }, { key: "poison", label: "Poison" }]
- * Règles :
- *   - key garde le nom anglais : le CSS colore chaque type avec (data-type="grass") ;
- *   - label est le nom français, retrouvé dans typesList avec la clé (name === "grass").
- *
- * @param {{slot: number, type: string}[]} rawTypes
- * @param {{name: string, names: {fr: string, en: string}}[]} typesList
- * @returns {{key: string, label: string}[]}
- */
+
 function getTypes(rawTypes, typesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
-  const { key, label } = rawTypes.map((rawType) => {
-    const type = typesList.find((t) => t.name === rawType.type);
-    return {
-      key: rawType.type,
-      label: type ? type.names.fr : "",
-    }
-  })
-  return { key, label };
+  const key = rawTypes.map(type => type.type);
+  const label = key.map(t => {
+    const typeObj = typesList.find(t2 => t2.name === t);
+    return typeObj ? typeObj.names.fr : "";
+  });
+  const result = key.map((k, i) => ({ key: k, label: label[i] }));
+  return result;
 }
 
 /**
