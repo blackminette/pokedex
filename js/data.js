@@ -84,34 +84,13 @@ function getAbilities(rawAbilities, abilitiesList) {
   });
 }
 
-/**
- * ★★ getStats : les six statistiques, avec leur libellé français.
- *
- * Reçoit : le tableau stats d'un Pokémon brut (rawPokemon.stats). Ici le Pokémon n° 7 :
- *   [
- *     { base_stat: 44, stat: "hp" },
- *     { base_stat: 48, stat: "attack" },
- *     { base_stat: 65, stat: "defense" },
- *     { base_stat: 50, stat: "special-attack" },
- *     { base_stat: 64, stat: "special-defense" },
- *     { base_stat: 43, stat: "speed" }
- *   ]
- * Renvoie : un objet { key, label, value } par statistique, dans le même ordre.
- *   [
- *     { key: "hp", label: "PV", value: 44 },
- *     { key: "attack", label: "ATQ", value: 48 },
- *     …
- *     { key: "speed", label: "VIT", value: 43 }
- *   ]
- * Règles :
- *   - key est le nom anglais de la statistique (stat), value sa valeur (base_stat) ;
- *   - label se lit dans STAT_LABELS, en haut de ce fichier : STAT_LABELS["hp"] vaut "PV".
- *
- * @param {{base_stat: number, stat: string}[]} rawStats
- * @returns {{key: string, label: string, value: number}[]}
- */
+
 function getStats(rawStats) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getStats ».
+  return rawStats.map(stat => ({
+    key: stat.stat,
+    label: STAT_LABELS[stat.stat],
+    value: stat.base_stat
+  }));
 }
 
 /**
