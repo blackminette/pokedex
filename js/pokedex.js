@@ -94,7 +94,9 @@ function getVisiblePokemons() {
     }
   } else if (query[0] === '#' && !isNaN(parseInt(query.slice(1)))) {
     const number = parseInt(query.slice(1));
-    const filteredPokemons = allPokemons.filter((pokemon) => pokemon.id === number);
+    const filteredPokemons = allPokemons.filter((pokemon) =>
+      pokemon.id === number || String(pokemon.id).includes(String(number))
+    );
     return filteredPokemons;
   } else {
     if (criteria.sort === 'name') {
