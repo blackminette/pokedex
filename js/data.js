@@ -53,22 +53,11 @@ function formatHeight(decimeters) {
   return meters.toFixed(1).replace('.', ',') + ' m';
 }
 
-/**
- * ★★ formatWeight : le poids en kilos, à la française.
- *
- * Reçoit : le poids d'un Pokémon brut (rawPokemon.weight), en hectogrammes.
- *   90
- * Renvoie : une chaîne en kilos, avec une virgule et toujours un chiffre après la virgule.
- *   "9,0 kg"
- * Règles :
- *   - 1 kilo = 10 hectogrammes : 69 donne "6,9 kg" ;
- *   - un chiffre après la virgule, même s'il vaut 0 : 90 donne "9,0 kg", pas "9 kg".
- *
- * @param {number} hectograms
- * @returns {string}
- */
+
 function formatWeight(hectograms) {
   // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatHeight et formatWeight ».
+  const kilogrammes = hectograms / 10;
+  return kilogrammes.toFixed(1).replace('.', ',') + ' kg'
 }
 
 /**
