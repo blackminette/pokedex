@@ -22,6 +22,7 @@ const STAT_LABELS = {
   speed: 'VIT',
 };
 
+
 function formatNumber(id) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « formatNumber ».
   id = id.toString();
@@ -31,26 +32,11 @@ function formatNumber(id) {
   return id;
 }
 
-/**
- * ★ getFrenchName : le nom français, parmi les noms dans toutes les langues.
- *
- * Reçoit : le tableau names d'un Pokémon brut (rawPokemon.names).
- *   [
- *     { language: "fr", name: "Carapuce" },
- *     { language: "en", name: "Squirtle" },
- *     { language: "ja", name: "ゼニガメ" }
- *   ]
- * Renvoie : le nom dont la langue est "fr".
- *   "Carapuce"
- * Règles :
- *   - le nom français n'est pas toujours le premier du tableau : cherche-le par sa langue ;
- *   - s'il n'y a pas de nom français, renvoie "".
- *
- * @param {{language: string, name: string}[]} names
- * @returns {string}
- */
+
 function getFrenchName(names) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getFrenchName ».
+  const name_fr = names.find(name => name.language === 'fr');
+  return name_fr ? name_fr.name : "";
 }
 
 /**
@@ -76,6 +62,8 @@ function getFrenchName(names) {
  */
 function getImage(sprites) {
   // TODO ★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getImage ».
+  const lien = sprites.other["official-artwork"].front_default;
+  return lien ? lien : "";
 }
 
 // ---------- ★★ Une fonction par champ, puis l'assemblage ----------
