@@ -16,20 +16,13 @@ const TEAM_MAX = 6;
  */
 let team = [];
 
-/**
- * ★ isInTeam : ce Pokémon est-il dans l'équipe ?
- *
- * Reçoit : l'identifiant d'un Pokémon, un nombre.
- *   25
- * Renvoie : true s'il est dans team, false sinon.
- *   team = [7, 25] : isInTeam(25) renvoie true, isInTeam(1) renvoie false.
- *
- * @param {number} id
- * @returns {boolean}
- */
+
 function isInTeam(id) {
-  // TODO ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « isInTeam ».
-  return false;
+  if (team.includes(id)) {
+    return true;
+  } else {
+    return false;
+  }
 }
 
 /**
