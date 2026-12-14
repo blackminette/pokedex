@@ -33,31 +33,22 @@ function removeFromTeam(id) {
   }
 }
 
-/**
- * ★★ addToTeam : ajoute un Pokémon à l'équipe, si les règles le permettent.
- *
- * Reçoit : l'identifiant d'un Pokémon, un nombre.
- *   7
- * Renvoie : un résultat { ok, message }, pour dire si l'ajout a eu lieu et quoi afficher.
- *   - déjà dans l'équipe : { ok: false, message: "Carapuce est déjà dans votre équipe." } ;
- *   - équipe pleine (TEAM_MAX) : { ok: false, message: "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe." } ;
- *   - sinon : ajoute l'id à la fin de team et renvoie { ok: true, message: "Carapuce rejoint votre équipe !" }.
- * Règles :
- *   - team ne change que si l'ajout réussit ;
- *   - elle décide, elle n'affiche rien : pas de DOM ici (c'est ce qui la rend testable dans tests.html).
- *
- * @param {number} id
- * @returns {{ok: boolean, message: string}}
- */
+
 function addToTeam(id) {
-  // TODO ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 3, section « addToTeam ».
+  if (isInTeam(id)) {
+    const pokemon = allPokemons.find(p => p.id === id);
+    return { ok: false, message: `${pokemon.name} est déjà dans votre équipe.` };
+  }
+  if (team.length >= TEAM_MAX) {
+    const pokemon = allPokemons.find(p => p.id === id);
+    return { ok: false, message: "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe." };
+  }
+  team.push(id);
+  const pokemon = allPokemons.find(p => p.id === id);
+  return { ok: true, message: `${pokemon.name} rejoint votre équipe !` };
 }
 
-/**
- * Fourni : affiche un message sous le bouton de la fiche (caché quand il est vide).
- *   showDetailMessage("Carapuce rejoint votre équipe !") l'affiche, showDetailMessage("") le cache.
- * @param {string} text
- */
+
 function showDetailMessage(text) {
   const message = document.querySelector('#detail-message');
   message.textContent = text;
