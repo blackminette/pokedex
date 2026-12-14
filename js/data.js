@@ -76,32 +76,12 @@ function getTypes(rawTypes, typesList) {
   return result;
 }
 
-/**
- * ★★ getAbilities : les noms français des capacités du Pokémon.
- *
- * Reçoit :
- *   - rawAbilities, le tableau abilities d'un Pokémon brut (rawPokemon.abilities). Ici le Pokémon n° 7 :
- *       [{ ability: "torrent", is_hidden: false }, { ability: "rain-dish", is_hidden: true }]
- *   - abilitiesList, la liste de abilities.json (114 capacités, déjà chargée par loadPokedex) :
- *       [
- *         { name: "stench", names: { fr: "Puanteur", en: "Stench" } },
- *         …
- *         { name: "rain-dish", names: { fr: "Cuvette", en: "Rain Dish" } },
- *         { name: "torrent", names: { fr: "Torrent", en: "Torrent" } },
- *         …
- *       ]
- * Renvoie : un tableau de chaînes, les noms français, dans le même ordre que rawAbilities.
- *   ["Torrent", "Cuvette"]
- * Règles :
- *   - même principe que getTypes, mais on ne garde que le libellé (pas d'objet { key, label }) ;
- *   - les capacités cachées (is_hidden: true) sont gardées.
- *
- * @param {{ability: string, is_hidden: boolean}[]} rawAbilities
- * @param {{name: string, names: {fr: string, en: string}}[]} abilitiesList
- * @returns {string[]}
- */
+
 function getAbilities(rawAbilities, abilitiesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  return rawAbilities.map(rawAbility => {
+    const abilityObj = abilitiesList.find(ability => ability.name === rawAbility.ability);
+    return abilityObj ? abilityObj.names.fr : "";
+  });
 }
 
 /**
