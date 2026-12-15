@@ -1,130 +1,49 @@
-// Étape 1 : récupérer les Pokémon et transformer les données brutes en objets propres.
-// Niveaux : ★ facile, ★★ moyen, ★★★ difficile. Les fonctions sont rangées dans cet ordre.
-// Chaque fonction a sa spécification juste au-dessus d'elle : ce qu'elle reçoit (avec un exemple réel),
-// ce qu'elle renvoie (avec un exemple) et ses règles. La page de l'étape 1 dit pourquoi elle existe
-// et donne des indices.
+// Mardi : les données viennent maintenant de TON serveur (api/pokemons.php).
+// Lundi, ce fichier chargeait trois fichiers bruts et les nettoyait avec toPokemon().
+// Aujourd'hui, c'est PHP qui fait ce travail : l'API envoie des Pokémon déjà propres.
 
-// L'adresse du jeu de données. Si « Impossible de charger les Pokémon » s'affiche et que la console
-// dit « Failed to fetch », ton réseau bloque peut-être github.io : utilise la copie de ce dépôt
-// (le dossier data/). Remplace la ligne active par celle en commentaire. Attention : cette copie ne
-// se charge que si la page est ouverte par un serveur local (une adresse en http://localhost),
-// pas en double-cliquant sur index.html (le navigateur refuse fetch sur les adresses file://).
-// const DATA_URL = 'data/';
-const DATA_URL = 'https://mickaellambert-training.github.io/pokedex-data/';
+const API_URL = 'api/';
 
-/** Les libellés français des statistiques, dans l'ordre d'affichage (fourni, pour getStats). */
-const STAT_LABELS = {
-  hp: 'PV',
-  attack: 'ATQ',
-  defense: 'DÉF',
-  'special-attack': 'ATQ SPÉ',
-  'special-defense': 'DÉF SPÉ',
-  speed: 'VIT',
-};
-
-
-function formatNumber(id) {
-  id = id.toString();
-  while (id.length < 3) {
-    id = '0' + id;
+/**
+ * Appelle l'API et renvoie sa réponse JSON.
+ * @param {string} path par exemple "pokemons.php"
+ * @param {RequestInit} [options] les options de fetch (method, body…)
+ * @returns {Promise<any>}
+ */
+async function fetchJson(path, options) {
+  const response = await fetch(API_URL + path, options);
+  const text = await response.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // Le plus souvent, une erreur ou un avertissement PHP affiché avant le JSON : ouvre l'adresse pour le lire.
+    throw new Error(`${path} n'a pas renvoyé du JSON. Ouvre ${API_URL + path} dans le navigateur pour lire l'erreur PHP.`);
   }
-  return id;
-}
-
-
-function getFrenchName(names) {
-  const name_fr = names.find(name => name.language === 'fr');
-  return name_fr ? name_fr.name : "";
-}
-
-
-function getImage(sprites) {
-  const lien = sprites.other["official-artwork"].front_default;
-  return lien ? lien : "";
-}
-
-
-function formatHeight(decimeters) {
-  const meters = decimeters / 10;
-  return meters.toFixed(1).replace('.', ',') + ' m';
-}
-
-
-function formatWeight(hectograms) {
-  const kilogrammes = hectograms / 10;
-  return kilogrammes.toFixed(1).replace('.', ',') + ' kg'
-}
-
-
-function getDescription(descriptions) {
-  const description_fr = descriptions.filter(description => description.language === 'fr');
-  if (description_fr.length === 0) {
-    return "";
+  if (!response.ok && !(data && data.message)) {
+    throw new Error(`${path} a répondu avec le statut ${response.status}.`);
   }
-  const last_fr_description = description_fr[description_fr.length - 1].flavor_text.replace(/\n/g, ' ').replace(/\f/g, ' ');
-  return last_fr_description;
+  return data;
 }
 
-
-function getTypes(rawTypes, typesList) {
-  const key = rawTypes.map(type => type.type);
-  const label = key.map(t => {
-    const typeObj = typesList.find(t2 => t2.name === t);
-    return typeObj ? typeObj.names.fr : "";
-  });
-  const result = key.map((k, i) => ({ key: k, label: label[i] }));
-  return result;
-}
-
-
-function getAbilities(rawAbilities, abilitiesList) {
-  return rawAbilities.map(rawAbility => {
-    const abilityObj = abilitiesList.find(ability => ability.name === rawAbility.ability);
-    return abilityObj ? abilityObj.names.fr : "";
-  });
-}
-
-
-function getStats(rawStats) {
-  return rawStats.map(stat => ({
-    key: stat.stat,
-    label: STAT_LABELS[stat.stat],
-    value: stat.base_stat
-  }));
-}
-
-
-function toPokemon(rawPokemon, typesList, abilitiesList) {
-  return {
-    id: rawPokemon.id,
-    number: formatNumber(rawPokemon.id),
-    name: getFrenchName(rawPokemon.names),
-    types: getTypes(rawPokemon.types, typesList),
-    height: formatHeight(rawPokemon.height),
-    weight: formatWeight(rawPokemon.weight),
-    abilities: getAbilities(rawPokemon.abilities, abilitiesList),
-    description: getDescription(rawPokemon.flavor_text_entries),
-    image: getImage(rawPokemon.sprites),
-    stats: getStats(rawPokemon.stats),
-  };
-}
-
-
-async function fetchJson(fileName) {
-  const response = await fetch(DATA_URL + fileName);
-  if (!response.ok) {
-    throw new Error(`Impossible de charger le fichier ${fileName}`);
-  }
-  return response.json();
-}
-
-
+/**
+ * Charge les 151 Pokémon propres depuis l'API.
+ * @returns {Promise<Pokemon[]>}
+ */
 async function loadPokedex() {
-  // TODO ★★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « loadPokedex ».
-  const [pokemons, types, abilities] = await Promise.all([
-    fetchJson('pokemons.json'),
-    fetchJson('types.json'),
-    fetchJson('abilities.json')
-  ]);
-  return pokemons.map(pokemon => toPokemon(pokemon, types, abilities));
+  return fetchJson('pokemons.php');
 }
+
+/**
+ * @typedef {object} Pokemon
+ * @property {number} id 7
+ * @property {string} number "007"
+ * @property {string} name "Carapuce"
+ * @property {{key: string, label: string}[]} types [{ key: "water", label: "Eau" }]
+ * @property {string} height "0,5 m"
+ * @property {string} weight "9,0 kg"
+ * @property {string[]} abilities ["Torrent", "Cuvette"]
+ * @property {string} description
+ * @property {string} image l'adresse de l'illustration officielle
+ * @property {{key: string, label: string, value: number}[]} stats
+ */
