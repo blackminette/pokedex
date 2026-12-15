@@ -40,17 +40,6 @@ function addToTeam(PDO $db, int $id): array
     return ['ok' => true, 'message' => "{$name} rejoint votre équipe !"];
 }
 
-/**
- * ★ removeFromTeam : retire un Pokémon de l'équipe de la session.
- *
- * Reçoit : l'id d'un Pokémon.
- *   25
- * Fait : retire cet id de $_SESSION['team'], sans changer l'ordre des autres.
- *   [7, 25, 133] devient [7, 133].
- * Règles :
- *   - un Pokémon absent de l'équipe ne change rien ;
- *   - le tableau rangé dans la session reste une vraie liste (0, 1, 2…), sans trou dans les index.
- */
 function removeFromTeam(int $id): void
 {
     $team = getTeam();
