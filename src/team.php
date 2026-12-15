@@ -21,7 +21,7 @@ function addToTeam(PDO $db, int $id): array
 {
     $name = findPokemonName($db, $id);
     if ($name === null) {
-        return ['ok' => false, 'message' => "Pokémon #$id introuvable."];
+        return ['ok' => false, 'message' => "Ce Pokémon n'existe pas."];
     }
 
     $team = getTeam();
