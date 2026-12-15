@@ -97,19 +97,15 @@ function findTypesById(PDO $db): array
     return $typesById;
 }
 
-/**
- * ★★★ findPokemon : un seul Pokémon, au format propre, ou null si cet id n'existe pas.
- *
- * Reçoit : la connexion PDO et l'id d'un Pokémon.
- *   25
- * Renvoie : le Pokémon propre (le même format que dans findAllPokemons), ou null.
- * Règles :
- *   - l'id vient de l'adresse (api/pokemon.php?id=25), donc de l'utilisateur : une requête préparée,
- *     l'id ne va jamais dans le texte du SQL ;
- *   - pour ses types et ses capacités, le plus simple suffit : findTypesById($db)[$id] ?? [].
- */
 function findPokemon(PDO $db, int $id): ?array
 {
-    // TODO 4 ★★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 4 ».
-    return null;
+    $stat = $db->prepare('SELECT * FROM pokemon WHERE id = :id');
+    $stat->execute(['id' => $id]);
+    $row = $stat->fetch();
+    if (!$row) {
+        return null;
+    }
+    $types = findTypesById($db)[$id] ?? [];
+    $abilities = findAbilitiesById($db)[$id] ?? [];
+    return toPokemon($row, $types, $abilities);
 }
