@@ -12,29 +12,16 @@ const STAT_LABELS = [
     'speed' => 'VIT',
 ];
 
-/**
- * Fourni : 7 donne "007".
- */
 function formatNumber(int $id): string
 {
     return str_pad((string) $id, 3, '0', STR_PAD_LEFT);
 }
 
-/**
- * Fourni : 0.5 donne "0,5 m" (virgule à la française).
- */
 function formatMeasure(float $value, string $unit): string
 {
     return number_format($value, 1, ',', ' ') . ' ' . $unit;
 }
 
-/**
- * Fourni : fabrique un Pokémon propre, exactement au format des objets de lundi.
- *
- * @param array $row une ligne de la table pokemon
- * @param array $types [['key' => 'grass', 'label' => 'Plante'], ...]
- * @param string[] $abilities ['Engrais', 'Chlorophylle']
- */
 function toPokemon(array $row, array $types, array $abilities): array
 {
     $stats = [];
@@ -78,25 +65,22 @@ function findAbilitiesById(PDO $db): array
     return $abilitiesById;
 }
 
-/**
- * ★ findAllPokemons : tous les Pokémon, du n° 1 au n° 151, chacun au format propre de lundi.
- *
- * Reçoit : la connexion PDO.
- * Renvoie : un tableau de 151 Pokémon propres, rangés par numéro.
- *   [['id' => 1, 'number' => '001', 'name' => 'Bulbizarre', 'types' => [...], ...], ...]
- * Règles :
- *   - une seule requête sur la table pokemon, triée par id ;
- *   - chaque ligne passe par toPokemon() (fourni), avec ses types et ses capacités,
- *     déjà récupérés en haut de la fonction ($typesById et $abilitiesById, rangés par id) ;
- *   - un Pokémon sans type ni capacité reçoit un tableau vide, pas une erreur.
- */
+
 function findAllPokemons(PDO $db): array
 {
     $typesById = findTypesById($db);
     $abilitiesById = findAbilitiesById($db);
 
     $pokemons = [];
-    // TODO 2 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 2 ».
+    $sql = 'SELECT * FROM pokemon ORDER BY id';
+    foreach ($db->query($sql) as $row) {
+        $id = (int) $row['id'];
+        $pokemons[] = toPokemon(
+            $row,
+            $typesById[$id] ?? [],
+            $abilitiesById[$id] ?? [],
+        );
+    }
     return $pokemons;
 }
 
