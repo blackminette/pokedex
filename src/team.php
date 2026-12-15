@@ -4,13 +4,6 @@
 
 const TEAM_MAX = 6;
 
-/**
- * Fourni : l'équipe rangée dans la session, les id dans l'ordre où ils ont été ajoutés.
- * Une session vide donne une équipe vide.
- *   [7, 25, 133]
- *
- * @return int[]
- */
 function getTeam(): array
 {
     return $_SESSION['team'] ?? [];
@@ -28,8 +21,14 @@ function getTeam(): array
  */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    // TODO 3 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 3 ».
-    return null;
+    $stat = $db->prepare('SELECT * FROM pokemon WHERE pokemon.id = :id');
+    $stat->execute(['id' => $id]);
+    $row = $stat->fetch();
+    if (!$row) {
+        return null;
+    } else {
+        return $row['name'];
+    };
 }
 
 /**
