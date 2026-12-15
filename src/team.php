@@ -9,49 +9,35 @@ function getTeam(): array
     return $_SESSION['team'] ?? [];
 }
 
-/**
- * ★ findPokemonName : le nom français d'un Pokémon, ou null si cet id n'existe pas.
- *
- * Reçoit : la connexion PDO et l'id d'un Pokémon.
- *   25
- * Renvoie : son nom, ou null.
- *   findPokemonName($db, 25) renvoie "Pikachu", findPokemonName($db, 999) renvoie null.
- * Règles :
- *   - l'id vient de l'utilisateur : une requête préparée, l'id ne va jamais dans le texte du SQL.
- */
 function findPokemonName(PDO $db, int $id): ?string
 {
-    $stat = $db->prepare('SELECT * FROM pokemon WHERE pokemon.id = :id');
+    $stat = $db->prepare('SELECT name FROM pokemon WHERE id = :id');
     $stat->execute(['id' => $id]);
-    $row = $stat->fetch();
-    if (!$row) {
-        return null;
-    } else {
-        return $row['name'];
-    };
+    $name = $stat->fetchColumn();
+    return $name === false ? null : $name;
 }
 
-/**
- * ★ et ★★ addToTeam : ajoute un Pokémon à l'équipe de la session, si les règles le permettent.
- *
- * Reçoit : la connexion PDO et l'id d'un Pokémon.
- *   7
- * Renvoie : un résultat ['ok' => …, 'message' => …], avec les messages de lundi.
- *   ★  id inconnu : ['ok' => false, 'message' => "Ce Pokémon n'existe pas."] ;
- *   ★★ déjà dans l'équipe : ['ok' => false, 'message' => "Carapuce est déjà dans votre équipe."] ;
- *   ★★ équipe pleine (TEAM_MAX) : ['ok' => false, 'message' => "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe."] ;
- *   ★  sinon : ajoute l'id à la fin de l'équipe, dans $_SESSION['team'], et renvoie
- *      ['ok' => true, 'message' => "Carapuce rejoint votre équipe !"].
- * Règles :
- *   - l'équipe de la session ne change que si l'ajout réussit.
- *
- * @return array{ok: bool, message: string}
- */
 function addToTeam(PDO $db, int $id): array
 {
-    // TODO 4 ★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 4 ».
-    // TODO 6 ★★ À toi de jouer (après le TODO 5) : les deux règles de lundi. Pourquoi, découpage et indices : page de l'étape 6, section « TODO 6 ».
-    return ['ok' => false, 'message' => "Étape 6 : l'ajout est à écrire dans src/team.php (fonction addToTeam)."];
+    $name = findPokemonName($db, $id);
+    if ($name === null) {
+        return ['ok' => false, 'message' => "Pokémon #$id introuvable."];
+    }
+
+    $team = getTeam();
+
+    if (in_array($id, $team, true)) {
+        return ['ok' => false, 'message' => "{$name} est déjà dans votre équipe."];
+    }
+
+    if (count($team) >= TEAM_MAX) {
+        return ['ok' => false, 'message' => "Équipe complète (6/6) : retirez un Pokémon depuis Mon équipe."];
+    }
+
+    $team[] = $id;
+    $_SESSION['team'] = $team;
+
+    return ['ok' => true, 'message' => "{$name} rejoint votre équipe !"];
 }
 
 /**
