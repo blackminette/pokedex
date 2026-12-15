@@ -84,20 +84,16 @@ function findAllPokemons(PDO $db): array
     return $pokemons;
 }
 
-/**
- * ★★ findTypesById : les types de tous les Pokémon, en une seule requête, rangés par Pokémon.
- *
- * Reçoit : la connexion PDO.
- * Renvoie : pour chaque id de Pokémon, la liste de ses types, chacun avec sa clé anglaise et son nom français.
- *   [1 => [['key' => 'grass', 'label' => 'Plante'], ['key' => 'poison', 'label' => 'Poison']], 4 => [...], ...]
- * Règles :
- *   - même modèle que findAbilitiesById(), juste au-dessus, avec les tables pokemon_type et type ;
- *   - les types d'un Pokémon gardent leur ordre (la colonne slot) : le premier colore la fiche.
- */
 function findTypesById(PDO $db): array
 {
     $typesById = [];
-    // TODO 3 ★★ À toi de jouer. Pourquoi, découpage et indices : page de l'étape 5, section « TODO 3 ».
+    $sql = 'SELECT pt.pokemon_id, t.type_key, t.label
+            FROM pokemon_type pt
+            JOIN type t ON t.type_key = pt.type_key
+            ORDER BY pt.pokemon_id, pt.slot';
+    foreach ($db->query($sql) as $row) {
+        $typesById[$row['pokemon_id']][] = ['key' => $row['type_key'], 'label' => $row['label']];
+    }
     return $typesById;
 }
 
