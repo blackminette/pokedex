@@ -26,7 +26,7 @@ $db = getDb();
 $stat = $db->prepare('INSERT INTO team (name) VALUES (:name)');
 $stat->execute(['name' => $name]);
 
-$teamId = $db->lastInsertId();
+$teamId = (int) $db->lastInsertId();
 
 $stat = $db->prepare('INSERT INTO team_member (team_id, pokemon_id, position) VALUES (:team_id, :pokemon_id, :position)');
 foreach ($team as $position => $pokemonId) {
