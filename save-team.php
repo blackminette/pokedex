@@ -21,12 +21,14 @@ if ($name === '' || strlen($name) > 40 || count($team) === 0) {
     exit;
 }
 
-$stat = getDb()->prepare('INSERT INTO team (name) VALUES (:name)');
+$db = getDb();
+
+$stat = $db->prepare('INSERT INTO team (name) VALUES (:name)');
 $stat->execute(['name' => $name]);
 
-$teamId = getDb()->lastInsertId();
+$teamId = $db->lastInsertId();
 
-$stat = getDb()->prepare('INSERT INTO team_member (team_id, pokemon_id, position) VALUES (:team_id, :pokemon_id, :position)');
+$stat = $db->prepare('INSERT INTO team_member (team_id, pokemon_id, position) VALUES (:team_id, :pokemon_id, :position)');
 foreach ($team as $position => $pokemonId) {
     $stat->execute(['team_id' => $teamId, 'pokemon_id' => $pokemonId, 'position' => $position + 1]);
 }
