@@ -34,6 +34,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./:/var/www/html/
+      - ./config.docker.php:/var/www/html/config.php:ro
 
 
 volumes:
