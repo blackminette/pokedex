@@ -6,14 +6,14 @@ require __DIR__ . '/src/db.php';
 
 $pageTitle = 'Mes équipes';
 
-$db = getDb();
-
+// Une ligne par membre : les trois tables reliées par leurs clés.
 $sql = 'SELECT t.id, t.name, t.created_at, p.id AS pokemon_id, p.name AS pokemon_name
         FROM team t
         JOIN team_member m ON m.team_id = t.id
         JOIN pokemon p ON p.id = m.pokemon_id
-        ORDER BY t.created_at DESC,p.id DESC , m.position ASC';
+        ORDER BY t.created_at DESC, t.id DESC, m.position';
 
+// Fourni : une ligne par membre, regroupées par équipe.
 $teams = [];
 foreach (getDb()->query($sql) as $row) {
     $teams[$row['id']]['name'] = $row['name'];
